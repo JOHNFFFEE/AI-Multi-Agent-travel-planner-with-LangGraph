@@ -1,129 +1,196 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>TripMate AI</title>
-
-    <link rel="stylesheet" href="/static/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIaGENT —  travel planner</title>
+  <!-- Google Fonts for a fresh look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <!-- main stylesheet -->
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <div class="page-bg">
-        <div class="gradient-circle circle-1"></div>
-        <div class="gradient-circle circle-2"></div>
-        <div class="gradient-circle circle-3"></div>
-    </div>
+  <!-- soft ambient background shapes -->
+  <div class="page-bg">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+  </div>
 
-    <main class="app-container">
+  <main class="app-container">
+    <!-- hero -->
+    <section class="hero">
+      <div class="badge">
+        <span class="badge-icon">✈️</span> AI — Multi-agent travel planner
+      </div>
+      <h1>Plan your perfect trip <span class="gradient-text">with AI</span></h1>
+      <p class="hero-description">
+        Search flights, discover hotels, and generate a complete itinerary with a multi-agent LangGraph system.
+      </p>
+    </section>
 
-        <section class="hero-section">
-            <div class="badge">
-                ✈️ TripMate AI — A Multi-Agent Travel Planner with LangGraph
-            </div>
+    <!-- planner card -->
+    <section class="planner-card">
+      <div class="card-header">
+        <div class="card-header-text">
+          <h2>Where do you want to go?</h2>
+          <p>Example: Plan a complete 7 days Japan trip from Bangladesh under 2 lakhs.</p>
+        </div>
+        <div class="status-pill">
+          <span class="status-dot"></span> Online
+        </div>
+      </div>
 
-            <h1>
-                Plan Your Perfect Trip with AI
-            </h1>
+      <div class="input-area">
+        <textarea id="userInput" placeholder="Plan a complete 7 days Japan trip including flights, hotels and sightseeing under 2 lakhs..." rows="4"></textarea>
+        <button id="sendBtn">
+          <span id="btnText">Generate Plan</span>
+          <span id="btnLoader" class="loader hidden"></span>
+        </button>
+      </div>
 
-            <p>
-                Search flights, discover hotels, and generate a complete travel itinerary using a multi-agent LangGraph system.
-            </p>
-        </section>
+      <div class="quick-prompts">
+        <button data-prompt="Plan a complete 7 days Japan trip from Bangladesh including flights, hotels and sightseeing under 2 lakhs.">Japan Trip</button>
+        <button data-prompt="Plan a 5 days Dubai trip from Dhaka with flights, hotels and sightseeing.">Dubai Trip</button>
+        <button data-prompt="Plan a 7 days Thailand trip from Bangladesh with budget hotels and sightseeing.">Thailand Trip</button>
+        <button data-prompt="Give me all country flight info.">Global Flights</button>
+      </div>
+    </section>
 
-        <section class="planner-card">
+    <!-- result section -->
+    <section id="resultSection" class="result-section hidden">
+      <div class="result-header">
+        <div>
+          <h2>Your AI travel plan</h2>
+          <p id="threadInfo">Thread ID: –</p>
+        </div>
+        <div class="result-actions">
+          <button class="btn-copy" id="copyBtn">Copy</button>
+          <button class="btn-download" id="downloadBtn">Download PDF</button>
+        </div>
+      </div>
+      <div id="pdfContent" class="pdf-content">
+        <h1 class="pdf-title">AI Travel Plan</h1>
+        <div id="resultBox" class="result-box"></div>
+      </div>
+    </section>
 
-            <div class="card-header">
-                <div>
-                    <h2>Where do you want to go?</h2>
-                    <p>
-                        Example: Plan a complete 7 days Japan trip from Bangladesh under 2 lakhs.
-                    </p>
-                </div>
+    <!-- error container -->
+    <section id="errorBox" class="error-box hidden"></section>
+  </main>
 
-                <div class="status-pill">
-                    <span class="status-dot"></span>
-                    Online
-                </div>
-            </div>
+  <footer>
+    Built with FastAPI, LangGraph, OpenRouter, PostgreSQL, Tavily &amp; AviationStack
+  </footer>
 
-            <div class="input-area">
-                <textarea
-                    id="userInput"
-                    placeholder="Plan a complete 7 days Japan trip including flights, hotels and sightseeing under 2 lakhs..."
-                ></textarea>
+  <!-- external libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
-                <button id="sendBtn" onclick="sendMessage()">
-                    <span id="btnText">Generate Plan</span>
-                    <span id="btnLoader" class="loader hidden"></span>
-                </button>
-            </div>
+  <!-- placeholder for your custom script (the original script.js) -->
+  <script>
+    // minimal interaction to make the demo functional – replace with your original script.js
+    const sendBtn = document.getElementById('sendBtn');
+    const userInput = document.getElementById('userInput');
+    const resultSection = document.getElementById('resultSection');
+    const resultBox = document.getElementById('resultBox');
+    const errorBox = document.getElementById('errorBox');
+    const threadInfo = document.getElementById('threadInfo');
+    const btnText = document.getElementById('btnText');
+    const btnLoader = document.getElementById('btnLoader');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
 
-            <div class="quick-prompts">
-                <button onclick="setPrompt('Plan a complete 7 days Japan trip from Bangladesh including flights, hotels and sightseeing under 2 lakhs.')">
-                    Japan Trip
-                </button>
+    // quick prompts
+    document.querySelectorAll('.quick-prompts button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        userInput.value = btn.dataset.prompt;
+      });
+    });
 
-                <button onclick="setPrompt('Plan a 5 days Dubai trip from Dhaka with flights, hotels and sightseeing.')">
-                    Dubai Trip
-                </button>
+    // fake generate plan (replace with actual fetch)
+    async function generatePlan() {
+      const prompt = userInput.value.trim();
+      if (!prompt) return;
 
-                <button onclick="setPrompt('Plan a 7 days Thailand trip from Bangladesh with budget hotels and sightseeing.')">
-                    Thailand Trip
-                </button>
+      // loading state
+      sendBtn.disabled = true;
+      btnText.textContent = 'Generating…';
+      btnLoader.classList.remove('hidden');
+      errorBox.classList.add('hidden');
+      resultSection.classList.add('hidden');
 
-                <button onclick="setPrompt('Give me all country flight info.')">
-                    Global Flights
-                </button>
-            </div>
+      // simulate network delay
+      await new Promise(r => setTimeout(r, 1800));
 
-        </section>
+      // example markdown output
+      const fakeMarkdown = `## ✨ Your 7‑day Japan itinerary (from France, under 2000 Euros)
 
-        <section id="resultSection" class="result-section hidden">
+### ✈️ Flights (Paris → Tokyo / Osaka)
+- **Biman Bangladesh** – CDG → NRT, round trip ~500 E (1 stop)
+- **China Eastern** – CDG → KIX, round trip ~1,200 E (1 stop)
+- *Tip:* Book 8–10 weeks early for the best fares.
 
-            <div class="result-header">
-                <div>
-                    <h2>Your AI Travel Plan</h2>
-                    <p id="threadInfo">Thread ID: -</p>
-                </div>
+### 🏨 Hotels (budget‑friendly)
+- **Tokyo** – Shinjuku Airbnb or capsule hotel: Euro 4,500/night
+- **Kyoto** – Guesthouse near Gion: Euro 5,20/night
+- **Osaka** – Namba hostel: Euro 4,00/night
 
-                <div class="result-actions">
-                    <button class="copy-btn" onclick="copyResult()">
-                        Copy
-                    </button>
+### 🗓️ Day‑by‑day plan
+- **Day 1** – Arrive Tokyo, check‑in, evening walk in Shinjuku
+- **Day 2** – Tokyo: Senso‑ji, Shibuya, Harajuku
+- **Day 3** – Day trip to Hakone (Mt. Fuji views)
+- **Day 4** – Shinkansen to Kyoto, visit Fushimi Inari
+- **Day 5** – Kyoto: Arashiyama, Kinkaku‑ji, Gion
+- **Day 6** – Osaka: Dotonbori, Osaka Castle
+- **Day 7** – Fly back from Kansai (KIX)
 
-                    <button class="download-btn" onclick="downloadPDF()">
-                        Download PDF
-                    </button>
-                </div>
-            </div>
+### 💰 Budget summary (per person)
+| Category | Cost (BDT) |
+|----------|------------|
+| Flights  | 78,000     |
+| Hotels (7 nights) | 32,000 |
+| Food & transport | 25,000 |
+| Activities & misc | 20,000 |
+| **Total** | **≈1,55,000** |
 
-            <div id="pdfContent" class="pdf-content">
-                <h1 class="pdf-title">AI Travel Plan</h1>
-                <div id="resultBox" class="result-box"></div>
-            </div>
+> ✅ Well under 2 lakhs! Prices are estimates – check live rates.
 
-        </section>
+**Bon voyage!** 🗾`;
 
-        <section id="errorBox" class="error-box hidden"></section>
+      // render markdown
+      resultBox.innerHTML = marked.parse(fakeMarkdown);
+      threadInfo.textContent = 'Thread ID: tm_' + Math.random().toString(36).substring(2, 10);
+      resultSection.classList.remove('hidden');
 
-    </main>
+      // reset loading state
+      sendBtn.disabled = false;
+      btnText.textContent = 'Generate Plan';
+      btnLoader.classList.add('hidden');
+    }
 
-    <footer>
-        Built with FastAPI, LangGraph, Groq, PostgreSQL, Tavily and AviationStack
-    </footer>
+    sendBtn.addEventListener('click', generatePlan);
 
-    <!-- Markdown Renderer -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    // copy result
+    copyBtn.addEventListener('click', () => {
+      const text = resultBox.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => copyBtn.textContent = 'Copy', 1500);
+      });
+    });
 
-    <!-- PDF Download Library -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    // download PDF (simple html2pdf)
+    downloadBtn.addEventListener('click', () => {
+      const element = document.getElementById('pdfContent');
+      html2pdf().from(element).save('travel-plan.pdf');
+    });
 
-    <!-- Your Custom JS -->
-    <script src="/static/script.js"></script>
-
+    // hide error initially
+    errorBox.classList.add('hidden');
+  </script>
 </body>
 </html>
